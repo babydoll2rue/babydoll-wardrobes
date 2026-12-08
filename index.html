@@ -11,6 +11,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: #f4e5d5;
@@ -100,23 +104,15 @@ a {
 }
 
 #wardrobe {
-  max-width: 1000px;
+  max-width: 1100px;
   margin: auto;
-  padding: 30px;
-}
-
-.room {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 25px;
-}
-
-.panel {
-  border: 1px solid #b17a70;
-  background: #faf0e6;
-  padding: 30px;
-  min-height: 350px;
+  padding: 25px 20px;
   text-align: center;
+}
+
+.wardrobe-navigation {
+  text-align: left;
+  margin-bottom: 20px;
 }
 
 button.back {
@@ -128,6 +124,52 @@ button.back {
   cursor: pointer;
 }
 
+button.back:hover {
+  background: #ead8c8;
+}
+
+.wardrobe-scene {
+  position: relative;
+  max-width: 850px;
+  margin: 20px auto;
+  border: 1px solid #b17a70;
+  box-shadow: 6px 8px #dfc3b5;
+}
+
+.wardrobe-scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.door-hotspot {
+  position: absolute;
+  top: 12%;
+  left: 36%;
+  width: 58%;
+  height: 70%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.door-hotspot:focus-visible {
+  outline: 2px dashed #782b25;
+}
+
+.wardrobe-hint {
+  font-style: italic;
+  font-size: 16px;
+  margin: 25px 0;
+}
+
+.coming-soon {
+  background: #faf0e6;
+  border: 1px solid #b17a70;
+  padding: 65px 25px;
+  margin: 30px auto;
+}
+
 @media (max-width: 800px) {
   .collection {
     grid-template-columns: repeat(2, 1fr);
@@ -135,7 +177,7 @@ button.back {
 }
 
 @media (max-width: 480px) {
-  .collection, .room {
+  .collection {
     grid-template-columns: 1fr;
   }
 }
@@ -144,7 +186,7 @@ button.back {
 
 <body>
 
-<header>
+<header id="collectionHeader">
   <div class="subtitle">
     An interactive collection by Rue
   </div>
@@ -162,26 +204,55 @@ button.back {
 
 <section id="wardrobe" hidden>
 
-  <button class="back" onclick="goBack()">
-    ← Back to the collection
-  </button>
+  <div class="wardrobe-navigation">
+    <button class="back" onclick="goBack()">
+      ← Back to the collection
+    </button>
+  </div>
 
-  <h1 id="dollName"></h1>
+  <div id="interactiveWardrobe" hidden>
 
-  <div class="room">
+    <div class="wardrobe-scene">
 
-    <div class="panel">
-      <h2>The Doll</h2>
-      <p>Paper doll artwork coming soon.</p>
+      <img
+        id="wardrobeImage"
+        alt="Alea's illustrated wardrobe"
+      >
+
+      <button
+        id="doorHotspot"
+        class="door-hotspot"
+        aria-label="Open wardrobe doors"
+        onclick="toggleWardrobe()">
+      </button>
+
     </div>
 
-    <div class="panel">
-      <h2>Her Wardrobe</h2>
-      <p>Clothing, accessories and little treasures.</p>
-      <p><em>Coming soon.</em></p>
-    </div>
+    <p id="wardrobeHint" class="wardrobe-hint">
+      Click the wardrobe doors to explore her collection.
+    </p>
+
+    <button
+      id="wardrobeToggle"
+      class="back"
+      onclick="toggleWardrobe()">
+      Open wardrobe
+    </button>
 
   </div>
+
+  <div id="futureWardrobe" class="coming-soon" hidden>
+
+    <h1 id="dollName"></h1>
+
+    <p>
+      <em>A little world in the making.</em>
+    </p>
+
+    <p>Her wardrobe is coming soon.</p>
+
+  </div>
+
 </section>
 
 <footer>
@@ -200,7 +271,9 @@ const dolls = [
   {
     name: "Alea",
     number: "001",
-    image: "https://babydoll2rue.github.io/my-portfolio/alea.png"
+    image: "https://babydoll2rue.github.io/my-portfolio/alea.png",
+    closed: "alea-wardrobe-closed.png",
+    open: "alea-wardrobe-open.png"
   },
   {
     name: "Brooklyn",
@@ -220,7 +293,7 @@ const dolls = [
   {
     name: "Grace",
     number: "005",
-    image: "grace.png"
+    image: null
   },
   {
     name: "Audrey",
@@ -230,6 +303,9 @@ const dolls = [
 ];
 
 const collection = document.getElementById("collection");
+
+let currentDoll = null;
+let wardrobeIsOpen = false;
 
 dolls.forEach(doll => {
 
@@ -256,28 +332,89 @@ dolls.forEach(doll => {
     <p><em>Open her wardrobe ↗</em></p>
   `;
 
-  card.onclick = () => openWardrobe(doll.name);
+  card.onclick = () => openWardrobe(doll);
 
   collection.appendChild(card);
 });
 
-function openWardrobe(name) {
+function openWardrobe(doll) {
+
+  currentDoll = doll;
+  wardrobeIsOpen = false;
 
   document.getElementById("home").hidden = true;
-
+  document.getElementById("collectionHeader").hidden = true;
   document.getElementById("wardrobe").hidden = false;
 
-  document.getElementById("dollName").textContent =
-    name + "'s Wardrobe";
+  const interactive = document.getElementById("interactiveWardrobe");
+  const future = document.getElementById("futureWardrobe");
+
+  if (doll.closed && doll.open) {
+
+    interactive.hidden = false;
+    future.hidden = true;
+
+    updateWardrobe();
+
+    const preload = new Image();
+    preload.src = doll.open;
+
+  } else {
+
+    interactive.hidden = true;
+    future.hidden = false;
+
+    document.getElementById("dollName").textContent =
+      doll.name + "'s Wardrobe";
+  }
 
   window.scrollTo(0, 0);
+}
+
+function updateWardrobe() {
+
+  const image = document.getElementById("wardrobeImage");
+  const hint = document.getElementById("wardrobeHint");
+  const hotspot = document.getElementById("doorHotspot");
+  const toggle = document.getElementById("wardrobeToggle");
+
+  image.src = wardrobeIsOpen
+    ? currentDoll.open
+    : currentDoll.closed;
+
+  image.alt = currentDoll.name + "'s " +
+    (wardrobeIsOpen ? "open" : "closed") + " wardrobe";
+
+  hotspot.hidden = wardrobeIsOpen;
+
+  hint.textContent = wardrobeIsOpen
+    ? "A collection of the pieces she loves, wears, and lives in."
+    : "Click the wardrobe doors to explore her collection.";
+
+  toggle.textContent = wardrobeIsOpen
+    ? "Close wardrobe"
+    : "Open wardrobe";
+}
+
+function toggleWardrobe() {
+
+  if (!currentDoll || !currentDoll.closed || !currentDoll.open) {
+    return;
+  }
+
+  wardrobeIsOpen = !wardrobeIsOpen;
+
+  updateWardrobe();
 }
 
 function goBack() {
 
   document.getElementById("wardrobe").hidden = true;
-
   document.getElementById("home").hidden = false;
+  document.getElementById("collectionHeader").hidden = false;
+
+  currentDoll = null;
+  wardrobeIsOpen = false;
 
   window.scrollTo(0, 0);
 }
