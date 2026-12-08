@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rue's Babydolls — The Wardrobes</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4e5d5;
+  color: #782b25;
+  font-family: Georgia, serif;
+}
+
+header {
+  text-align: center;
+  padding: 65px 20px 35px;
+}
+
+h1 {
+  font-size: clamp(38px, 7vw, 72px);
+  font-weight: normal;
+  font-style: italic;
+  margin: 15px 0;
+}
+
+.subtitle {
+  font-size: 12px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.collection {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  max-width: 1150px;
+  margin: 30px auto;
+  padding: 20px;
+}
+
+.doll {
+  background: #faf0e6;
+  border: 1px solid #b17a70;
+  padding: 15px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .25s, box-shadow .25s;
+}
+
+.doll:hover {
+  transform: translateY(-5px);
+  box-shadow: 6px 8px #dfc3b5;
+}
+
+.portrait {
+  aspect-ratio: 1;
+  background: #ead8c8;
+  border: 1px solid #b17a70;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.number {
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-top: 18px;
+}
+
+h2 {
+  font-size: 36px;
+  font-style: italic;
+  font-weight: normal;
+  margin: 12px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 40px 20px;
+  font-style: italic;
+}
+
+a {
+  color: inherit;
+}
+
+#wardrobe {
+  max-width: 1000px;
+  margin: auto;
+  padding: 30px;
+}
+
+.room {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+
+.panel {
+  border: 1px solid #b17a70;
+  background: #faf0e6;
+  padding: 30px;
+  min-height: 350px;
+  text-align: center;
+}
+
+button.back {
+  background: transparent;
+  color: inherit;
+  border: 1px solid #b17a70;
+  padding: 12px 20px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 800px) {
+  .collection {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .collection, .room {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="subtitle">
+    An interactive collection by Rue
+  </div>
+
+  <h1>The Babydoll Wardrobes</h1>
+
+  <p>
+    <em>Every doll has a world of her own.</em>
+  </p>
+</header>
+
+<main id="home">
+  <div class="collection" id="collection"></div>
+</main>
+
+<section id="wardrobe" hidden>
+
+  <button class="back" onclick="goBack()">
+    ← Back to the collection
+  </button>
+
+  <h1 id="dollName"></h1>
+
+  <div class="room">
+
+    <div class="panel">
+      <h2>The Doll</h2>
+      <p>Paper doll artwork coming soon.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Her Wardrobe</h2>
+      <p>Clothing, accessories and little treasures.</p>
+      <p><em>Coming soon.</em></p>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <p>
+    A living collection. More dolls to come with every new drop.
+  </p>
+
+  <a href="https://babydoll2rue.github.io/my-portfolio/">
+    Return to Rue's Babydolls
+  </a>
+</footer>
+
+<script>
+
+const dolls = [
+  {
+    name: "Alea",
+    number: "001",
+    image: "https://babydoll2rue.github.io/my-portfolio/alea.png"
+  },
+  {
+    name: "Brooklyn",
+    number: "002",
+    image: "https://babydoll2rue.github.io/my-portfolio/brooklyn.png"
+  },
+  {
+    name: "Macie",
+    number: "003",
+    image: "macie.png"
+  },
+  {
+    name: "Jerni",
+    number: "004",
+    image: "jerni.png"
+  },
+  {
+    name: "Grace",
+    number: "005",
+    image: "grace.png"
+  },
+  {
+    name: "Audrey",
+    number: "006",
+    image: null
+  }
+];
+
+const collection = document.getElementById("collection");
+
+dolls.forEach(doll => {
+
+  const card = document.createElement("button");
+  card.className = "doll";
+
+  const portrait = doll.image
+    ? `<img src="${doll.image}"
+            alt="${doll.name}"
+            onerror="this.replaceWith(document.createTextNode('Portrait coming soon'))">`
+    : `<span>Coming soon</span>`;
+
+  card.innerHTML = `
+    <div class="portrait">
+      ${portrait}
+    </div>
+
+    <div class="number">
+      THE BABYDOLL COLLECTION · ${doll.number}
+    </div>
+
+    <h2>${doll.name}</h2>
+
+    <p><em>Open her wardrobe ↗</em></p>
+  `;
+
+  card.onclick = () => openWardrobe(doll.name);
+
+  collection.appendChild(card);
+});
+
+function openWardrobe(name) {
+
+  document.getElementById("home").hidden = true;
+
+  document.getElementById("wardrobe").hidden = false;
+
+  document.getElementById("dollName").textContent =
+    name + "'s Wardrobe";
+
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+
+  document.getElementById("wardrobe").hidden = true;
+
+  document.getElementById("home").hidden = false;
+
+  window.scrollTo(0, 0);
+}
+
+</script>
+
+</body>
+</html>
